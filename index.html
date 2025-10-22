@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>개념 선정 순서도</title>
+    <!-- Tailwind CSS CDN 로드 (배포 시 별도 설치 불필요) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f9fb;
+            color: #1e293b;
+        }
+        .btn-choice {
+            padding: 1rem 1.5rem;
+            margin: 0.5rem 0;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            text-align: center;
+            /* 텍스트 줄바꿈 허용 및 정의가 길 경우 왼쪽 정렬 */
+            white-space: normal;
+            word-break: keep-all;
+        }
+        .btn-main-category {
+            background-color: #3b82f6; /* Blue */
+            color: white;
+        }
+        .btn-main-category:hover {
+            background-color: #2563eb;
+            transform: translateY(-2px);
+        }
+        .btn-sub-category {
+            background-color: #f97316; /* Orange */
+            color: white;
+        }
+        .btn-sub-category:hover {
+            background-color: #ea580c;
+            transform: translateY(-2px);
+        }
+        .btn-final-concept {
+            background-color: #10b981; /* Emerald */
+            color: white;
+            text-align: left; /* 정의는 왼쪽 정렬 */
+        }
+        .btn-final-concept:hover {
+            background-color: #059669;
+            transform: translateY(-2px);
+        }
+        .btn-reset {
+            background-color: #ef4444;
+            color: white;
+        }
+        .btn-reset:hover {
+            background-color: #dc2626;
+        }
+        .question-box {
+            padding: 1.5rem;
+            background-color: #e0f2fe;
+            border-radius: 0.75rem;
+            margin-bottom: 1.5rem;
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: #0c4a6e;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.06);
+        }
+    </style>
+    <script>
+        // 전체 개념 데이터
+        const concepts = [
+            { name: "관계", description: "개인과 개인, 또는 집단 간의 상호 연결성 및 구조." },
+            { name: "정의", description: "사회 구성원들에게 공정하고 올바른 분배와 대우의 원칙." },
+            { name: "욕망", description: "인간의 내면적 충동, 필요, 또는 성취하고자 하는 강력한 바람." },
+            { name: "성장", description: "개인의 정신적, 지적, 또는 신체적 발달 및 진보." },
+            { name: "환경", description: "개인 또는 사회를 둘러싼 물리적, 생태적, 사회적 조건." },
+            { name: "평등", description: "모든 개인이 차별 없이 동등한 권리와 기회를 가지는 상태." },
+            { name: "법", description: "사회의 질서 유지를 위해 국가가 제정한 규범 및 체계." },
+            { name: "변화", description: "상태나 조건이 이전과 다르게 바뀌는 현상 및 과정." },
+            { name: "정체성", description: "개인이 자신을 인식하고 정의하는 본질적 특성 및 자기 인식." },
+            { name: "갈등", description: "개인 또는 집단 간의 목표, 가치, 이해관계의 불일치로 인한 대립." },
+            { name: "교육", description: "지식, 기술, 태도 등을 학습하고 발전시키는 사회적 과정." },
+            { name: "리더", description: "집단을 이끌고 목표 달성을 위해 영향력을 행사하는 역할." },
+            { name: "죽음", description: "생명이 끝나는 궁극적인 현상 및 이에 대한 인식." },
+            { name: "진실", description: "사실에 부합하는 명제나 상태, 객관적인 실재성." },
+            { name: "기술", description: "실용적인 목적을 위해 과학적 지식을 적용하는 방법 및 수단." }
+        ];
+
+        // 인터랙티브 플로우 데이터 정의 (핵심 로직)
+        const flowData = {
+            Q1: { 
+                question: "Q1: 주제의 주요 초점은 어디에 있는가?",
+                choices: [
+                    { label: "개인의 내면, 본질, 자기 성찰", next: 'Q2_Personal', style: 'btn-main-category' },
+                    { label: "인간 상호작용, 사회적 규범, 조직", next: 'Q2_Society', style: 'btn-main-category' },
+                    { label: "외부 환경, 비인간적 구조, 체계적 변화", next: 'Q2_System', style: 'btn-main-category' }
+                ]
+            },
+            // --- 개인 (Personal) 경로 ---
+            Q2_Personal: {
+                question: "Q2: '개인' 범주 내에서, 무엇에 초점을 맞추는가?",
+                choices: [
+                    { label: "내적 충동, 자기 주도적 발전", next: 'Q3_Personal_Drive', style: 'btn-sub-category' },
+                    { label: "존재의 본질, 인식, 실재성", next: 'Q3_Personal_Existence', style: 'btn-sub-category' }
+                ]
+            },
+            Q3_Personal_Drive: {
+                question: "Q3: 다음 중 어떤 정의가 가장 적합한가?",
+                choices: [
+                    { concept: "욕망" },
+                    { concept: "성장" }
+                ]
+            },
+            Q3_Personal_Existence: {
+                question: "Q3: 다음 중 어떤 정의가 가장 적합한가?",
+                choices: [
+                    { concept: "진실" },
+                    { concept: "정체성" },
+                    { concept: "죽음" }
+                ]
+            },
+            // --- 관계/사회 (Society) 경로 ---
+            Q2_Society: {
+                question: "Q2: '관계/사회' 범주 내에서, 무엇에 초점을 맞추는가?",
+                choices: [
+                    { label: "상호작용의 방식 (연결, 대립)", next: 'Q3_Society_Interaction', style: 'btn-sub-category' },
+                    { label: "사회적 질서, 역할, 발전 과정", next: 'Q3_Society_Order', style: 'btn-sub-category' }
+                ]
+            },
+            Q3_Society_Interaction: {
+                question: "Q3: 다음 중 어떤 정의가 가장 적합한가?",
+                choices: [
+                    { concept: "관계" },
+                    { concept: "갈등" }
+                ]
+            },
+            Q3_Society_Order: {
+                question: "Q3: 다음 중 어떤 정의가 가장 적합한가?",
+                choices: [
+                    { concept: "평등" },
+                    { concept: "정의" },
+                    { concept: "교육" },
+                    { concept: "리더" }
+                ]
+            },
+            // --- 시스템/환경 (System) 경로 ---
+            Q2_System: {
+                question: "Q2: '시스템/환경' 범주 내에서, 무엇에 초점을 맞추는가?",
+                choices: [
+                    { label: "외부적 조건, 질서, 체계", next: 'Q3_System_Structure', style: 'btn-sub-category' },
+                    { label: "변화의 원리 및 실용적 수단", next: 'Q3_System_Function', style: 'btn-sub-category' }
+                ]
+            },
+            Q3_System_Structure: {
+                question: "Q3: 다음 중 어떤 정의가 가장 적합한가?",
+                choices: [
+                    { concept: "환경" },
+                    { concept: "법" }
+                ]
+            },
+            Q3_System_Function: {
+                question: "Q3: 다음 중 어떤 정의가 가장 적합한가?",
+                choices: [
+                    { concept: "변화" },
+                    { concept: "기술" }
+                ]
+            }
+        };
+
+        let currentStep = 'Q1';
+        let history = [];
+        
+        // --- 뷰 렌더링 함수 ---
+        function renderFlow() {
+            const flowContainer = document.getElementById('interactive-flow');
+            const stepData = flowData[currentStep];
+
+            if (stepData) {
+                // 질문 및 선택지 렌더링
+                let html = `<div class="question-box">${stepData.question}</div>`;
+                // Q3 단계는 선택지가 많을 수 있으므로 1열로 고정하여 정의가 길어도 잘 보이게 함
+                const cols = currentStep.startsWith('Q3') ? 1 : (stepData.choices.length > 3 ? 3 : 2);
+                html += `<div class="grid grid-cols-1 sm:grid-cols-${cols} gap-4">`;
+                
+                stepData.choices.forEach(choice => {
+                    let buttonLabel = choice.label; 
+                    let buttonClass = choice.style || 'bg-indigo-500 hover:bg-indigo-600';
+                    
+                    // 최종 개념 선정 단계 (Q3)
+                    if (choice.concept) {
+                        const finalConcept = concepts.find(c => c.name === choice.concept);
+                        buttonLabel = finalConcept ? finalConcept.description : choice.concept; // 정의만 표시
+                        buttonClass = 'btn-final-concept'; // 최종 개념 버튼 스타일 적용
+                    }
+
+                    if (choice.concept) {
+                        // 최종 개념으로 이동
+                        html += `<button onclick="showResult('${choice.concept}')" class="btn-choice ${buttonClass} font-normal text-sm">${buttonLabel}</button>`;
+                    } else {
+                        // 중간 단계로 이동
+                        html += `<button onclick="makeChoice('${choice.next}')" class="btn-choice ${buttonClass} text-white">${buttonLabel}</button>`;
+                    }
+                });
+
+                html += `</div>`;
+                flowContainer.innerHTML = html;
+                
+            } else {
+                showResult("오류: 정의되지 않은 단계입니다.");
+            }
+
+            // 히스토리 및 리셋 버튼 렌더링
+            renderHistoryAndReset();
+        }
+
+        function showResult(conceptName) {
+            const flowContainer = document.getElementById('interactive-flow');
+            const resultConcept = concepts.find(c => c.name === conceptName);
+            
+            let html = `
+                <div class="p-8 bg-green-100 border-4 border-green-500 rounded-xl text-center shadow-2xl">
+                    <h3 class="text-3xl font-extrabold text-green-700 mb-4">✨ 최종 선정 개념 ✨</h3>
+                    <p class="text-5xl font-black text-gray-900 mb-6">${resultConcept.name}</p>
+                    <p class="text-lg text-gray-700 font-medium">${resultConcept.description}</p>
+                </div>
+            `;
+            flowContainer.innerHTML = html;
+
+            renderHistoryAndReset(true); // 결과 화면에서는 Back 버튼 비활성화
+        }
+
+        function makeChoice(nextStep) {
+            history.push(currentStep); // 현재 단계를 기록
+            currentStep = nextStep;
+            renderFlow();
+        }
+
+        function resetFlow() {
+            currentStep = 'Q1';
+            history = [];
+            renderFlow();
+        }
+
+        function renderHistoryAndReset(isResult = false) {
+             const historyContainer = document.getElementById('flow-history');
+             
+             let historyHtml = `
+                <button onclick="resetFlow()" class="btn-choice btn-reset w-full sm:w-auto px-6 mt-4">
+                    🔄 처음부터 다시 시작
+                </button>
+             `;
+
+             if (history.length > 0 && !isResult) {
+                 // 뒤로 가기 버튼 추가
+                 historyHtml += `
+                    <button onclick="goBack()" class="btn-choice bg-gray-400 hover:bg-gray-500 text-white w-full sm:w-auto px-6 mt-4 sm:ml-4">
+                        ◀️ 이전 질문으로 돌아가기
+                    </button>
+                 `;
+             }
+             
+             historyContainer.innerHTML = historyHtml;
+        }
+
+        function goBack() {
+             if (history.length > 0) {
+                 currentStep = history.pop();
+                 renderFlow();
+             }
+        }
+
+        // --- 초기화 함수 ---
+        window.onload = () => {
+            renderFlow(); // 인터랙티브 순서도 초기화
+        };
+
+    </script>
+</head>
+<body class="p-4 sm:p-8">
+
+    <div class="max-w-4xl mx-auto">
+        <header class="text-center mb-10">
+            <h1 class="text-3xl sm:text-4xl font-extrabold text-gray-900 mb-2">개념 선정 순서도</h1>
+            <p class="text-gray-500 text-lg">질문에 따라 선택하며 원하는 개념을 찾으세요.</p>
+        </header>
+
+        <!-- 2. 인터랙티브 개념 선정 순서도 (이 섹션만 표시) -->
+        <section class="p-6 bg-white rounded-2xl shadow-xl">
+            <h2 class="text-2xl font-bold mb-6 text-gray-800 border-b pb-2">개념 선정 순서도</h2>
+            <p class="text-sm text-gray-600 mb-6">아래 질문에 답변하면서 원하는 개념을 선택하세요.</p>
+
+            <div id="interactive-flow" class="min-h-[300px] flex flex-col justify-center items-center p-4">
+                <!-- Flow questions and choices will be rendered here -->
+            </div>
+            
+            <div id="flow-history" class="flex flex-wrap justify-center mt-6 border-t pt-4">
+                <!-- Reset and Back buttons will be rendered here -->
+            </div>
+
+        </section>
+
+    </div>
+
+</body>
+</html>
